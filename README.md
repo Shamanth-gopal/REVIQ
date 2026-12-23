@@ -43,7 +43,7 @@ REVIQ automates that review.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-pytest                             # 51 tests: answer key + random stress datasets
+pytest                             # 54 tests: answer key, random stress datasets, template
 streamlit run app/streamlit_app.py
 ```
 
@@ -89,9 +89,18 @@ REVIQ raises **21 exceptions plus 2 information items**: 7 High, 11 Medium and 3
 
 Differences below the threshold in `config.yaml` (default ₹10) are treated as rounding. Severity depends on the size of the impact, on whether the item is timing-only, and on the area: GST and unexplained deferred revenue differences are always High.
 
-## Input workbook
+## Using your own data
 
-One sheet per source, with headers in row 1: `Company_Settings`, `Customers`, `Contracts`, `Contract_Lines`, `Usage`, `Invoices`, `GL_Revenue`, `Opening_Balances`, `GL_Trial_Balance`, `Opex`. Column names and aliases are defined in `reviq/io/schemas.py`. See `sample_data/REVIQ_Sample_Input_FY27.xlsx`.
+1. Download **`templates/REVIQ_Input_Template.xlsx`**, or click *Download blank input template* in the app.
+2. Read the **Guide** sheet. It lists every sheet and column, says which are required, and gives the allowed values and an example for each.
+3. Fill in `Company_Settings` (your GST state and the period to reconcile), then `Customers`, `Contracts`, `Contract_Lines`, `Invoices` and `GL_Revenue`. `Opening_Balances` and `GL_Trial_Balance` are recommended; `Usage` and `Opex` are optional.
+4. Upload the file in the app. Missing columns, unknown IDs, duplicate keys and bad dates are reported before anything is reconciled.
+
+The template has dropdowns for coded values (revenue pattern, billing frequency, allocation basis, tax type, Indian state), date and number checks, and a note on every header. `sample_data/REVIQ_Sample_Input_FY27.xlsx` is a fully filled-in example.
+
+## Input workbook format
+
+One sheet per source, with headers in row 1: `Company_Settings`, `Customers`, `Contracts`, `Contract_Lines`, `Usage`, `Invoices`, `GL_Revenue`, `Opening_Balances`, `GL_Trial_Balance`, `Opex`. Header matching ignores case, spacing and dash style, and extra columns are ignored. Column names and aliases are defined in `reviq/io/schemas.py`. To regenerate the template after changing the schema, run `python -m reviq.io.template`.
 
 ## Testing
 

@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
 from reviq.ai import commentary as ai  # noqa: E402
 from reviq.config import load_config  # noqa: E402
 from reviq.io.loader import LoadError  # noqa: E402
+from reviq.io.template import build_template  # noqa: E402
 from reviq.pipeline import run  # noqa: E402
 from reviq.report.excel_pack import build_pack  # noqa: E402
 from reviq.report.formatting import inr, lakh  # noqa: E402
@@ -50,8 +51,10 @@ with st.sidebar:
     high = st.number_input("High-severity threshold (INR)", min_value=0.0, value=100000.0, step=10000.0)
     st.divider()
     st.caption("AI commentary: " + ("on" if ai.available() else "off (set ANTHROPIC_API_KEY to enable)"))
+    st.download_button("Download blank input template", build_template(), file_name="REVIQ_Input_Template.xlsx",
+                       width="stretch", help="Sheets, headers, dropdowns and a guide for loading your own data.")
     with open(SAMPLE, "rb") as fh:
-        st.download_button("Download sample input", fh.read(), file_name=SAMPLE.name, width="stretch")
+        st.download_button("Download sample input (filled example)", fh.read(), file_name=SAMPLE.name, width="stretch")
 
 if use_sample:
     st.session_state["source"] = ("sample", SAMPLE.read_bytes())
@@ -66,6 +69,10 @@ if "source" not in st.session_state:
         "- reconcile billing (with GST), GL revenue and deferred revenue line by line,\n"
         "- classify every difference into an exception with a suggested correction, and\n"
         "- calculate MRR/ARR, retention, CAC, LTV, payback and RPO.")
+    st.markdown("**Using your own data?** Download the blank input template from the sidebar. Its Guide sheet explains "
+                "every column with an example. The sample input shows a fully filled-in workbook.")
+    st.download_button("Download blank input template", build_template(), file_name="REVIQ_Input_Template.xlsx",
+                       key="tpl_landing")
     st.info("All amounts are computed in Python. The optional AI layer only explains the computed results.")
     st.stop()
 

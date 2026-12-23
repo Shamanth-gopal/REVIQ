@@ -187,6 +187,9 @@ def load_workbook(source: str | IO[bytes]) -> Dataset:
     xls = pd.ExcelFile(source)
     settings = _settings(xls, issues)
     frames = {k: _read_sheet(xls, spec, issues) for k, spec in SHEETS.items()}
+    if frames["contracts"].empty or frames["lines"].empty:
+        raise LoadError("No contracts or contract lines found. Fill in the Contracts and Contract_Lines sheets "
+                        "(headers in row 1, data from row 2).")
     ds = Dataset(settings=settings, issues=issues, **frames)
     _validate(ds)
     return ds
