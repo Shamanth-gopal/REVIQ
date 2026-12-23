@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reviq"
+version = "0.1.0"
+description = "REVIQ – SaaS revenue reconciliation and metrics under Ind AS 115 / IFRS 15"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "pandas>=2.0",
+  "openpyxl>=3.1",
+  "python-dateutil>=2.8",
+  "pyyaml>=6.0",
+  "streamlit>=1.50",
+  "plotly>=5.18",
+]
+
+[project.optional-dependencies]
+ai = ["anthropic>=0.40"]
+dev = ["pytest>=7.4", "anthropic>=0.40"]
+
+[tool.setuptools.packages.find]
+include = ["reviq*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

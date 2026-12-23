@@ -1,0 +1,23 @@
+# REVIQ configuration. Every key is optional; defaults live in reviq/config.py.
+
+thresholds:
+  difference: 10            # INR – differences below this are treated as rounding
+  high_severity: 100000     # INR – exceptions with an absolute impact at or above this are High
+  late_invoice_grace_days: 5
+
+gst:
+  rate: 0.18                # intra-state split equally into CGST and SGST
+  export_tax_type: "Export – LUT (nil)"
+
+billing:
+  usage_invoice_day: 5      # usage overage is invoiced on this day of the following month
+
+gl_accounts:                # used for proposed adjusting entries
+  deferred_revenue: "2310 Deferred revenue (contract liability)"
+  unbilled_revenue: "1360 Unbilled revenue (contract asset)"
+  trade_receivables: "1310 Trade receivables"
+  output_gst: "2420 Output GST payable"
+
+ai:
+  model: "claude-sonnet-5-5"
+  max_tokens: 900
