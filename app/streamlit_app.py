@@ -25,6 +25,9 @@ SAMPLE = ROOT / "sample_data" / "REVIQ_Sample_Input_FY27.xlsx"
 NAVY, BLUE, LIGHT, RED, GREEN = "#1F3864", "#2E75B6", "#9DC3E6", "#C0504D", "#548235"
 
 st.set_page_config(page_title="REVIQ – SaaS revenue reconciliation", page_icon="📊", layout="wide")
+st.markdown("<style>[data-testid='stMetricValue']{font-size:1.6rem;}"
+            "[data-testid='stMetricLabel'] p{white-space:normal;}"
+            "[data-testid='stMetricDelta']{font-size:0.8rem;}</style>", unsafe_allow_html=True)
 
 
 def fmt_table(df: pd.DataFrame, pct_cols: tuple = ()):
@@ -99,14 +102,18 @@ tabs = st.tabs(["Overview", "Exceptions", "Revenue", "Billing & GST", "Deferred 
 
 # ------------------------------------------------------------------ overview
 with tabs[0]:
-    c = st.columns(5)
-    c[0].metric("Revenue (expected)", lakh(s["revenue_expected"]),
-                f"GL {lakh(s['revenue_gl'])} ({inr(s['revenue_gl'] - s['revenue_expected'])})", delta_color="off")
-    c[1].metric("Closing ARR", lakh(s["closing_arr"]), f"{k['ARR growth'] * 100:.0f}% vs opening")
+    c = st.columns(3)
+    c[0].metric("Revenue (expected)", lakh(s["revenue_expected"]), f"GL {lakh(s['revenue_gl'])}", delta_color="off",
+                help=f"Expected ₹{inr(s['revenue_expected'])}; GL ₹{inr(s['revenue_gl'])}; "
+                     f"difference ₹{inr(s['revenue_gl'] - s['revenue_expected'])}")
+    c[1].metric("Closing ARR", lakh(s["closing_arr"]), f"{k['ARR growth'] * 100:.0f}% vs opening",
+                help=f"₹{inr(s['closing_arr'])}")
     c[2].metric("NRR / GRR", f"{s['nrr'] * 100:.1f}% / {s['grr'] * 100:.1f}%")
-    c[3].metric("Exceptions", s["exceptions"], f"{s['high']} high", delta_color="inverse")
-    c[4].metric("Unexplained deferred diff.", inr(s["unexplained_close"]),
+    c = st.columns(3)
+    c[0].metric("Exceptions", s["exceptions"], f"{s['high']} high", delta_color="inverse")
+    c[1].metric("Unexplained deferred diff.", inr(s["unexplained_close"]),
                 "fully explained" if abs(s["unexplained_close"]) < threshold else "investigate", delta_color="off")
+    c[2].metric("RPO at FY end", lakh(s["rpo"]), help=f"₹{inr(s['rpo'])}")
 
     m = res.metrics["monthly"]
     x = [d.strftime("%b-%y") for d in m.index]
@@ -211,7 +218,7 @@ with tabs[4]:
 with tabs[5]:
     pct = ("ARR growth", "Gross revenue retention (GRR)", "Net revenue retention (NRR)", "Logo churn – opening cohort",
            "Average monthly gross MRR churn", "Gross margin % (FY)")
-    cols = st.columns(4)
+    cols = st.columns(3)
     for i, (lab, v) in enumerate(k.items()):
         if lab in pct:
             val = f"{v * 100:.1f}%"
@@ -223,7 +230,7 @@ with tabs[5]:
             val = str(v)
         else:
             val = lakh(v)
-        cols[i % 4].metric(lab, val)
+        cols[i % 3].metric(lab, val)
     mm = res.metrics["monthly"].copy()
     mm.index = [d.strftime("%b-%y") for d in mm.index]
     st.dataframe(fmt_table(mm.T, ()), width="stretch")
