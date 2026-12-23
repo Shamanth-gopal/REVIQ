@@ -50,7 +50,6 @@ with st.sidebar:
                                 help="Differences below this are treated as rounding.")
     high = st.number_input("High-severity threshold (INR)", min_value=0.0, value=100000.0, step=10000.0)
     st.divider()
-    st.caption("AI commentary: " + ("on" if ai.available() else "off (set ANTHROPIC_API_KEY to enable)"))
     st.download_button("Download blank input template", build_template(), file_name="REVIQ_Input_Template.xlsx",
                        width="stretch", help="Sheets, headers, dropdowns and a guide for loading your own data.")
     with open(SAMPLE, "rb") as fh:
@@ -73,7 +72,6 @@ if "source" not in st.session_state:
                 "every column with an example. The sample input shows a fully filled-in workbook.")
     st.download_button("Download blank input template", build_template(), file_name="REVIQ_Input_Template.xlsx",
                        key="tpl_landing")
-    st.info("All amounts are computed in Python. The optional AI layer only explains the computed results.")
     st.stop()
 
 cfg = load_config(overrides={"thresholds": {"difference": threshold, "high_severity": high}})
