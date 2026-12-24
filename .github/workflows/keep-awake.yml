@@ -1,0 +1,30 @@
+name: Keep demos awake
+
+on:
+  schedule:
+    - cron: "17 */4 * * *" # every 4 hours
+  workflow_dispatch: # "Run workflow" button
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/keep-awake.yml
+      - .github/scripts/keep_awake.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-awake
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: python .github/scripts/keep_awake.py
